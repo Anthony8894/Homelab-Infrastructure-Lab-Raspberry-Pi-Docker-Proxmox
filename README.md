@@ -1,173 +1,109 @@
-# Raspberry Pi Infrastructure Lab – Containerized Cluster with Monitoring & Security
+# Homelab Infrastructure Lab — Raspberry Pi, Docker & Proxmox
 
-This repository documents my Raspberry Pi home lab running Ubuntu Server.  
-The goal of this project is to simulate a small production-style environment using containerization, monitoring, and security tools commonly used in real IT environments.
+This repository documents my home infrastructure lab. I started with two Raspberry Pi 5s running Ubuntu Server to practice Linux administration and self-hosting. I’ve since added a Dell OptiPlex 3070 running Proxmox VE so I can build and manage virtual machines alongside my Docker services.
 
-This lab is hands-on and continuously evolving. I’m using it to learn, test, and document real-world concepts while building something I can also use as a portfolio project.
+My goal is to operate a small production-style environment where I can deploy services, monitor them, troubleshoot problems, and document what I learn. The lab is still evolving, and this repository is both my project log and part of my IT portfolio.
 
 ---
 
 ## 💡 Why This Project Matters
 
-I wanted something beyond basic labs where I could actually build and manage systems over time.
+I wanted a lab I could keep running and come back to as I learned more. Setting up a service is the first step. Keeping it reachable, figuring out why it went down, and confirming that a fix worked are the parts I want more practice with.
 
-Through this project, I’m working on:
-- Managing Linux servers
-- Running services across multiple nodes
-- Setting up monitoring and observability
-- Improving my troubleshooting and documentation skills
-
-These are all things I’ll need for roles like system administration or cloud/infrastructure.
+That connects to the work I do at an MSP, where I support users and troubleshoot across different environments. The homelab gives me a place to build the infrastructure behind those tickets and practice the skills I want to take into systems administration and infrastructure operations.
 
 ---
 
 ## 🎯 Goals
 
-- Get more comfortable with **Linux system administration**
-- Build a **multi-node containerized environment**
-- Learn how monitoring, logging, and alerting work
-- Practice documenting everything clearly
-- Gain experience relevant to **sysadmin, cloud, and security roles**
+- Get more comfortable managing Linux servers and containerized services.
+- Learn how to use metrics, logs, and uptime checks to investigate problems.
+- Build virtual machines in Proxmox and practice networking, backups, and restores.
+- Practice private remote access, VLANs, and firewall rules as I build out the network.
+- Document setup decisions, what went wrong, and how I verified the result.
 
 ---
 
 ## 🚧 Current Status
 
-- ✅ Docker Swarm cluster is up and running
-- ✅ Portainer installed for management
-- ✅ Node Exporter running on both nodes
-- ⚙️ Prometheus & Grafana (working on it)
-- ⚙️ Reverse proxy with Traefik (in progress)
-- 📌 Planning to add logging and SIEM later (Wazuh)
+- **Containers:** The core Docker services run with Docker Compose on `pi-main`. Portainer helps me manage the environment, and `pi-worker1` runs Portainer Agent.
+- **Monitoring:** Prometheus, Grafana, Node Exporter, and Uptime Kuma run on `pi-main`.
+- **Reverse proxy and security:** Traefik routes traffic to services, and CrowdSec is integrated with it.
+- **Virtualization:** Proxmox VE is installed on the Dell OptiPlex 3070. I verified access to the web interface from my main PC on the home LAN.
+- **Remote access:** Both Raspberry Pis use Tailscale. The Dell has joined the same tailnet, and I’m working through trusted HTTPS and off-network access testing.
 
-> Still actively working on this and adding more over time.
+I previously tested Docker Swarm across both Pis. I kept that setup in the project documentation as part of the lab’s history. The current deployment uses Docker Compose.
 
 ---
 
-## 🧱 Cluster Overview
+## 🧱 Lab Overview
 
-- **Nodes:**
-  - `pi-main` (Manager)
-  - `pi-worker` (Worker)
+| Host | Hardware | Role |
+| --- | --- | --- |
+| `pi-main` | Raspberry Pi 5, 8 GB RAM | Primary Docker Compose host for applications, monitoring, and the reverse proxy |
+| `pi-worker1` | Raspberry Pi 5, 4 GB RAM | Secondary Ubuntu Server host running Portainer Agent |
+| `pve-main` | Dell OptiPlex 3070, Intel Core i5-9500T, 32 GB RAM, 500 GB NVMe SSD | Dedicated Proxmox VE host for VM projects |
 
-- **OS:** Ubuntu Server LTS  
-- **Architecture:** ARM64 (Raspberry Pi)
-
-The idea here is to simulate a small production setup with:
-- Separate roles (manager/worker)
-- Container orchestration
-- Monitoring across nodes
+Both Raspberry Pis run Ubuntu Server LTS on ARM64. The Dell gives me a separate host for virtualization, so I can build and rebuild VMs while the Pi-based services continue running.
 
 ---
 
 ## 🧰 Technologies & Tools
 
-### Infrastructure & Containers
-- Docker Engine
-- Docker Swarm
-- Portainer CE
-
-### Monitoring & Observability
-- Prometheus (in progress)
-- Grafana (in progress)
-- Node Exporter
-- cAdvisor
-- Uptime Kuma
-
-### Security
-- Wazuh SIEM (planned)
-- Log collection and alerting (planned)
-
-### Applications
-- Nextcloud (self-hosted file service)
-
-### Networking & Access
-- SSH (key-based authentication)
-- UFW firewall
-- Tailscale (secure remote access)
+| Area | Tools and services |
+| --- | --- |
+| Infrastructure & containers | Ubuntu Server, Docker Engine, Docker Compose, Portainer CE |
+| Virtualization | Proxmox VE on the Dell OptiPlex |
+| Monitoring & logs | Prometheus for metrics, Grafana for dashboards, Node Exporter for host metrics, Uptime Kuma for availability checks, and Dozzle for container logs |
+| Networking & security | Traefik, CrowdSec, SSH key authentication, UFW, and Tailscale |
+| Self-hosted applications | Nextcloud for file storage, Vaultwarden for password management, and Homepage for dashboard shortcuts |
 
 ---
 
 ## 🌐 Service Access
 
-- all of these are temporary and will change from time to time! 
-- I will need to figure out a way to store these
-
-| Service   | Access |
-|----------|--------|
-| Portainer | http://192.168.50.199:9000 |
-| Grafana   | (coming soon via reverse proxy) |
-| Traefik   | (in progress) |
+| Service | How I access or manage it |
+| --- | --- |
+| Portainer | From the home LAN to manage Docker |
+| Grafana | Through Traefik to review metrics and dashboards |
+| Proxmox VE | Through the web interface on the home LAN. Tailscale access is being validated. |
+| Raspberry Pi administration | Over SSH with key-based authentication, with Tailscale for private remote access |
 
 ---
 
 ## 🗺️ Architecture
 
-Diagrams are available in the `architecture/` folder.
+The ASUS router is the home gateway. The Raspberry Pis and Proxmox host share the home LAN. `pi-main` runs the Docker services, `pi-worker1` is the secondary Pi, and `pve-main` is the VM host.
 
-Main ideas:
-- Multi-node Docker Swarm
-- Overlay networking
-- Centralized monitoring setup
-- Persistent storage for services
+The [`Diagrams/`](Diagrams/) folder includes the original Docker Swarm diagram. A refreshed topology will show the current Compose setup, the Dell, and the managed switch.
 
 ---
 
-## 🔮 Planned Infrastructure (Next Phase)
+## 🔮 Planned Infrastructure
 
-As I keep building this out, I want to expand into a more complete setup:
-
-- 🧠 **Proxmox Host**
-  - Run on dedicated hardware (likely repurposed device)
-  - Use it to host VMs for testing and services
-
-- 🔥 **Firewall Appliance**
-  - pfSense or OPNsense
-  - Learn VLANs, segmentation, and network security
-
-- 🌐 **Managed Switch (In Progress)**
-  - Already have the hardware
-  - Planning to set up VLANs and improve network structure
-
-- 💻 **Windows / Active Directory**
-  - Simulate an enterprise environment
-  - Practice domain services and group policy
+- **Proxmox and Linux VMs:** Build an Ubuntu Server VM, practice virtual networking, and verify that I can restore the VM from a backup. I’ll document each guest as I add it.
+- **Private remote management:** Finish testing the Proxmox dashboard over Tailscale and revisit Wake-on-LAN for the Dell.
+- **Managed switch and firewall:** Document the TP-Link switch’s port assignments and practice VLANs. I’ll test OPNsense in an isolated Proxmox VM while the ASUS stays the home gateway, then decide whether to add a dedicated firewall appliance.
+- **Windows and Active Directory:** Use VMware on my gaming PC for an on-demand Windows Server and Windows 11 lab. I want to practice domain joins, DNS, and Group Policy and explore how those exercises can support my Microsoft 365 Dental Lab.
 
 ---
 
 ## 🧠 What I’m Learning
 
-- Linux administration (Ubuntu Server)
-- Docker and container orchestration
-- Networking basics (ports, routing, reverse proxy concepts)
-- Monitoring and observability
-- Security basics (SSH, firewall, VPN)
-- Troubleshooting real systems instead of just following tutorials
+- How to work through a service outage by checking the network, the host, the container or VM, and the application.
+- How to use uptime checks, metrics, and logs together to narrow down a problem and confirm recovery.
+- How to work through hardware and boot issues. While setting up the Dell, I used BIOS and the Proxmox dashboard to confirm that both detected the full 32 GB of RAM.
+- How to write documentation I can come back to later, including what I tried, what worked, and how I verified it.
 
 ---
 
 ## 📂 Repository Structure
 
-```text
-pi-home-cluster/
-├── README.md
-├── architecture/
-│   ├── network-diagram.png
-│   ├── service-diagram.png
-│   └── cluster-overview.md
-├── docs/
-│   ├── 01-initial-setup.md
-│   ├── 02-networking.md
-│   ├── 03-docker-portainer.md
-│   ├── 04-docker-swarm.md
-│   ├── 05-reverse-proxy.md
-│   ├── 06-monitoring.md
-│   ├── 07-security.md
-│   ├── 08-backups.md
-│   └── 09-troubleshooting.md
-├── stacks/
-│   ├── infrastructure/
-│   ├── monitoring/
-│   ├── security/
-│   └── apps/
-├── screenshots/
+| Folder | Contents |
+| --- | --- |
+| [`Docs/`](Docs/) | Raspberry Pi setup, networking, Docker, monitoring, and security documentation |
+| [`proxmox/`](proxmox/) | Dell hardware setup, Proxmox installation, and VM documentation as the lab grows |
+| [`stacks/`](stacks/) | Docker service configurations |
+| [`Diagrams/`](Diagrams/) | Homelab topology and architecture diagrams |
+| [`Screenshots/`](Screenshots/) | Build and configuration screenshots |
+| [`notes/`](notes/) | Project status and logbook |
