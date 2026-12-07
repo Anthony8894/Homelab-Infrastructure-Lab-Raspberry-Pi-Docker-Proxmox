@@ -53,3 +53,7 @@ Once I reached the desktop, I opened **Device Manager**, right-clicked **Etherne
 **Screenshot 9**
 
 After getting the VM online, the last step is to open **Settings → Windows Update** and check for updates. Install what's available and restart if Windows asks.
+
+## References
+
+I set up `DL-FRONTDESK-01` to act as the front-desk workstation in my Microsoft 365 Dental Lab. After installing Windows, I joined the VM to Microsoft Entra ID. I documented that part in my [M365 Dental Lab repo](https://github.com/Anthony8894/M365-Dental-Lab).
